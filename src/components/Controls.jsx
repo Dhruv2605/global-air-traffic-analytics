@@ -1,123 +1,86 @@
 import React from 'react';
-import { Play, Pause, Plane, Activity, Wind } from 'lucide-react';
+import { Play, Pause, Plane, Activity, Wind, ChevronDown, Search, Globe, Map as MapIcon } from 'lucide-react';
 
-const Controls = ({ 
-  filters, 
-  setFilters, 
-  stats, 
-  currentTime, 
-  minTime, 
-  maxTime, 
-  setCurrentTime,
-  isPlaying,
-  setIsPlaying
+const Controls = ({
+  filters, setFilters, stats, currentTime, currentTimeIndex,
+  totalSteps, setCurrentTimeIndex, isPlaying, setIsPlaying,
+  aircraftTypes = [], animSpeed, setAnimSpeed, searchQuery, setSearchQuery,
+  isGlobe, setIsGlobe
 }) => {
   const formatDate = (ts) => {
     if (!ts) return '--:--';
-    return new Date(ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return new Date(ts * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
   };
 
   return (
-    <>
-      <div className="controls-overlay">
-        <h1>Global Air Traffic</h1>
-        <p>Interactive Visual Analytics System</p>
+    <div className="controls-overlay">
+      <h1>Global Air Traffic</h1>
+      <p className="subtitle">Interactive Visual Analytics</p>
 
-        <div className="filter-group">
-          <label className="filter-label">Altitude Range ({filters.minAltitude} - {filters.maxAltitude} ft)</label>
+      <div className="filter-group">
+        <label className="filter-label">Live Search</label>
+        <div className="search-wrapper">
+          <Search size={14} className="search-icon" />
           <input 
-            type="range" 
-            className="range-slider"
-            min="0"
-            max="50000"
-            step="1000"
-            value={filters.maxAltitude}
-            onChange={(e) => setFilters({...filters, maxAltitude: parseInt(e.target.value)})}
+            type="text" 
+            className="search-input" 
+            placeholder="Callsign..." 
+            value={searchQuery} 
+            onChange={e => setSearchQuery(e.target.value)} 
           />
         </div>
+      </div>
 
-        <div className="filter-group" style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-          <button 
-            onClick={() => setFilters({...filters, showHeatmap: !filters.showHeatmap})}
-            style={{ 
-              flex: 1, 
-              padding: '8px', 
-              borderRadius: '8px', 
-              border: '1px solid #334155',
-              background: filters.showHeatmap ? '#3b82f6' : 'transparent',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '0.75rem',
-              fontWeight: '600'
-            }}
-          >
-            Heatmap
-          </button>
-          <button 
-            onClick={() => setFilters({...filters, showAircraft: !filters.showAircraft})}
-            style={{ 
-              flex: 1, 
-              padding: '8px', 
-              borderRadius: '8px', 
-              border: '1px solid #334155',
-              background: filters.showAircraft ? '#3b82f6' : 'transparent',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '0.75rem',
-              fontWeight: '600'
-            }}
-          >
-            Aircraft
-          </button>
+      <div className="filter-group">
+        <label className="filter-label">Altitude Range</label>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <input type="range" className="range-slider" min="0" max="50000" step="1000" value={filters.minAltitude} onChange={e => setFilters({ ...filters, minAltitude: parseInt(e.target.value) })} />
+          <input type="range" className="range-slider" min="0" max="50000" step="1000" value={filters.maxAltitude} onChange={e => setFilters({ ...filters, maxAltitude: parseInt(e.target.value) })} />
         </div>
       </div>
 
-      <div className="stats-panel">
-        <div className="stat-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Plane size={16} color="#60a5fa" />
-            <span className="stat-value">{stats.activeFlights}</span>
-          </div>
-          <span className="stat-label">Active Flights</span>
-        </div>
-        <div className="stat-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Activity size={16} color="#a78bfa" />
-            <span className="stat-value">{stats.avgAltitude}</span>
-          </div>
-          <span className="stat-label">Avg Altitude (ft)</span>
-        </div>
-        <div className="stat-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Wind size={16} color="#fbbf24" />
-            <span className="stat-value">{stats.avgVelocity}</span>
-          </div>
-          <span className="stat-label">Avg Speed (kts)</span>
+      <div className="filter-group">
+        <label className="filter-label">Layer Toggles</label>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          <button className={`toggle-btn ${filters.showHeatmap ? 'active' : ''}`} onClick={() => setFilters({ ...filters, showHeatmap: !filters.showHeatmap })}>🔥 Density</button>
+          <button className={`toggle-btn ${filters.showAircraft ? 'active' : ''}`} onClick={() => setFilters({ ...filters, showAircraft: !filters.showAircraft })}>✈ Flights</button>
+          <button className={`toggle-btn ${filters.showCorridors ? 'active' : ''}`} onClick={() => setFilters({ ...filters, showCorridors: !filters.showCorridors })}>🌐 Routes</button>
         </div>
       </div>
 
-      <div className="time-slider-container">
-        <button className="play-button" onClick={() => setIsPlaying(!isPlaying)}>
-          {isPlaying ? <Pause size={20} fill="white" /> : <Play size={20} fill="white" />}
+      <div className="filter-group">
+        <label className="filter-label">Perspective</label>
+        <button className={`toggle-btn ${isGlobe ? 'active' : ''}`} 
+                style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                onClick={() => setIsGlobe(!isGlobe)}>
+          {isGlobe ? <MapIcon size={14} /> : <Globe size={14} />} 
+          {isGlobe ? 'Switch to Flat Map' : 'Switch to 3D Globe'}
         </button>
-        
-        <span className="time-display">{formatDate(currentTime)}</span>
-
-        <input 
-          type="range" 
-          className="range-slider"
-          style={{ flex: 1 }}
-          min={minTime}
-          max={maxTime}
-          step="3600"
-          value={currentTime}
-          onChange={(e) => {
-            setCurrentTime(parseInt(e.target.value));
-            setIsPlaying(false);
-          }}
-        />
       </div>
-    </>
+
+      <div className="filter-group">
+        <label className="filter-label">Simulation Speed</label>
+        <div style={{ display: 'flex', gap: '4px' }}>
+          {[3000, 1500, 750, 375].map(s => (
+            <button key={s} 
+                    className={`speed-btn ${animSpeed === s ? 'active' : ''}`} 
+                    style={{ 
+                      flex: 1, 
+                      padding: '6px 0', 
+                      borderRadius: '6px', 
+                      border: '1px solid var(--surface-3)', 
+                      background: animSpeed === s ? 'var(--accent-blue)' : 'transparent',
+                      color: animSpeed === s ? '#fff' : 'var(--text-secondary)',
+                      fontSize: '0.65rem',
+                      cursor: 'pointer'
+                    }}
+                    onClick={() => setAnimSpeed(s)}>
+              {s === 3000 ? '0.5x' : s === 1500 ? '1x' : s === 750 ? '2x' : '4x'}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 };
 

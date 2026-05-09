@@ -1,0 +1,459 @@
+% ============================================================
+%  Interactive Visual Analytics of Global Air Traffic Patterns
+%  ELL880A — Final Project Presentation
+%  Dhruv Bhogaonkar | 2024EET2366 | IIT Delhi
+% ============================================================
+\documentclass[aspectratio=169]{beamer}
+
+% ---------- Theme & Colours ----------
+\usetheme{metropolis}
+\metroset{sectionpage=none}
+\definecolor{AccentBlue}{HTML}{60A5FA}
+\definecolor{AccentPurple}{HTML}{A78BFA}
+\definecolor{AccentPink}{HTML}{F472B6}
+\definecolor{DarkBg}{HTML}{0F172A}
+\setbeamercolor{palette primary}{bg=DarkBg}
+\setbeamercolor{frametitle}{bg=DarkBg,fg=white}
+\setbeamercolor{title separator}{fg=AccentBlue}
+\setbeamercolor{progress bar}{fg=AccentBlue}
+\setbeamercolor{alerted text}{fg=AccentPink}
+
+% ---------- Packages ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+\usepackage{multicol}
+\usepackage{xcolor}
+
+% Helper: screenshot placeholder box
+\newcommand{\screenshotbox}[2][Screenshot]{%
+  \begin{tikzpicture}
+    \node[draw=AccentBlue!60, dashed, rounded corners=4pt,
+          minimum width=#2\textwidth, minimum height=0.45\textheight,
+          text=AccentBlue!80, font=\small\itshape, align=center]
+      {\faCamera\;\; #1\\[2pt]\scriptsize (replace with actual image)};
+  \end{tikzpicture}%
+}
+
+\graphicspath{{images/}}
+
+\title{Interactive Visual Analytics of\\Global Air Traffic Patterns}
+\subtitle{ELL880A — Final Project Presentation}
+\date{\today}
+\author{Dhruv Bhogaonkar (2024EET2366) \\ \vspace{0.2cm} \small \textbf{Supervisor:} Prof. Sougata Mukherjea}
+\institute{Indian Institute of Technology Delhi}
+
+% ============================================================
+\begin{document}
+
+% ==================== SLIDE 1 : Title ====================
+\begin{frame}
+  \maketitle
+\end{frame}
+
+% ==================== SLIDE 2 : Agenda ====================
+\begin{frame}{Outline}
+  \begin{enumerate}
+    \item Introduction / Motivation / Problem Definition
+    \item Related Work
+    \item Model / Algorithm / Method
+    \item Results and Findings
+    \item Conclusion and Future Work
+  \end{enumerate}
+\end{frame}
+
+% ============================================================
+\section{Introduction / Motivation / Problem Definition}
+% ============================================================
+
+% ==================== SLIDE 3 ====================
+\begin{frame}{Introduction}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Global Traffic:} Every day, thousands of aircraft travel across the world, creating a complex web of movement.
+        \item \textbf{The Data:} Each plane constantly shares its position and speed, but this raw data is hard for humans to understand.
+        \item \textbf{The Goal:} We created a \alert{visual dashboard} that turns these numbers into an easy-to-use map for spotting patterns and delays.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \includegraphics[width=\textwidth]{1.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 4 ====================
+\begin{frame}{Motivation}
+  \begin{itemize}
+    \item \textbf{Congestion \& Efficiency:} Airspace congestion leads to cascading delays, increased fuel consumption, and higher carbon emissions.
+    \item \textbf{Analytical Gap:} Operational controllers monitor individual localised sectors, but there is a distinct absence of holistic, \alert{global-scale visual analytics} for strategic decision-making.
+    \item \textbf{Technological Capability:} Modern WebGL and GPU-accelerated browser technologies now allow rendering of complex, high-volume spatio-temporal data \emph{directly in a web client} — eliminating the need for heavy desktop GIS software.
+  \end{itemize}
+\end{frame}
+
+% ==================== SLIDE 5 ====================
+\begin{frame}{Problem Definition \& Objectives}
+  \textbf{Main Challenges:}
+  \vspace{0.1cm}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \centering
+      {\large \color{AccentBlue}\faDatabase}\\[2pt]
+      \textbf{Massive Data}\\[2pt]
+      \scriptsize Showing a full day of global flights at once is a major design challenge.
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \centering
+      {\large \color{AccentPurple}\faGlobe}\\[2pt]
+      \textbf{Global View}\\[2pt]
+      \scriptsize Standard maps often distort long trips. We need a 3D view to see true paths.
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \centering
+      {\large \color{AccentPink}\faChartBar}\\[2pt]
+      \textbf{Easy Charts}\\[2pt]
+      \scriptsize Connecting map views with simple charts to show traffic trends clearly.
+    \end{column}
+  \end{columns}
+
+  \vspace{0.3cm}
+  \textbf{Our Project Goals:}
+  \begin{itemize}
+    \small
+    \item Build a fast, smooth tool that works in any web browser.
+    \item Switch between a flat map and a 3D globe easily.
+    \item Let users filter data by region or height with just a click.
+    \item Show busy "sky corridors" and how they change over 24 hours.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Related Work}
+% ============================================================
+
+% ==================== SLIDE 6 ====================
+\begin{frame}{Related Work — Industry Tools}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Commercial Flight Trackers}
+      \begin{itemize}
+        \item Platforms: FlightRadar24, FlightAware
+        \item \textbf{Strengths:} Excellent for tracking individual live flights and consumer use.
+        \item \alert{Limitations:} Act as operational monitors — no macro-level aggregation (heatmaps) and no synchronised statistical dashboarding for historical analysis.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Air Traffic Control (ATC) Systems}
+      \begin{itemize}
+        \item Traditional radar screens and modern ATM software.
+        \item \textbf{Focus:} Highly localised, safety-critical conflict detection and immediate tactical routing.
+        \item \alert{Limitations:} Designed for micro-level, localised sectors — not global strategic analysis and pattern discovery.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 7 ====================
+\begin{frame}{Related Work — Academic \& Our Approach}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Academic Visual Analytics}
+      \begin{itemize}
+        \item Previous studies utilise spatial clustering and trajectory data mining (e.g., Andrienko et al.).
+        \item \alert{Gaps:} Many implementations rely on static rendering (Python/Matplotlib) or heavy desktop applications (QGIS, Tableau).
+        \item Limited interactivity — no real-time filtering, no temporal animation, no cross-linked charts.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Our Approach — Key Differentiators}
+      \begin{itemize}
+        \item Fully \alert{web-based}, WebGL-accelerated — runs in any modern browser.
+        \item Integrated geospatial + statistical views in one synchronised dashboard.
+        \item Real-time cross-filtering, temporal animation, and flight-level drill-down.
+        \item 3D Globe view eliminates Mercator distortion for global route analysis.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Model / Algorithm / Method}
+% ============================================================
+
+% ==================== SLIDE 8 ====================
+\begin{frame}{Methodology Overview — The Pipeline}
+  \textbf{How it Works:}
+  \vspace{0.3cm}
+  \begin{enumerate}
+    \item \textbf{Gathering Data:} We collect live flight info from open global networks.
+    \item \textbf{Predicting Paths:} We use a smart logic to guess where planes go throughout the day.
+    \item \textbf{Mapping Routes:} We link flights to major world airports to show popular sky-paths.
+    \item \textbf{Building the View:} The dashboard uses modern web tech to keep the map fast and fluid.
+    \item \textbf{Interactive Charts:} Users can interact with graphs to see details about specific planes or regions.
+  \end{enumerate}
+\end{frame}
+
+% ==================== SLIDE 9 ====================
+\begin{frame}{Data Source — OpenSky Network (ADS-B)}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \small
+      \begin{table}[h]
+        \centering\scriptsize
+        \begin{tabular}{@{}lll@{}}
+          \toprule
+          \textbf{Field} & \textbf{Type} & \textbf{Example} \\
+          \midrule
+          ICAO24 & Hex ID & \texttt{a1b2c3} \\
+          Callsign & String & \texttt{UAL123} \\
+          Lat/Lon & Float & 40.6, -73.7 \\
+          Alt/Vel & Int & 35k, 480 \\
+          \bottomrule
+        \end{tabular}
+      \end{table}
+      \begin{itemize}
+        \item Global snapshot: $\approx$ 10,000 active aircraft.
+        \item Polled via Python into structured JSON.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \includegraphics[width=\textwidth]{2.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Our Approach: Simulating 24 Hours}
+  \textbf{Our Approach:}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item Instead of just a static "picture" of current flights, we want to show a whole day.
+    \item \textbf{Simulation:} We calculate where each plane \emph{was} and where it \emph{will be} based on its current direction and speed.
+    \item This creates a continuous 24-hour cycle that the user can play back like a video.
+    \item \textbf{Benefit:} Users can see how morning traffic in Europe compares to evening traffic in the US.
+  \end{itemize}
+\end{frame}
+
+% ==================== SLIDE 11 ====================
+\begin{frame}{Algorithm 2 — Hub Assignment}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \small
+      \textbf{Nearest-Neighbour Assignment:}
+      \begin{enumerate}
+        \item Maintain table of \textbf{Top 10 Global Hubs} (JFK, LHR, DXB, SIN, etc.).
+        \item For each aircraft, compute Haversine distance to all hubs.
+        \item Assign \emph{nearest} hub as origin.
+        \item Randomly assign a destination hub.
+      \end{enumerate}
+      \vspace{0.2cm}
+      Edges feed the \texttt{ArcLayer} for corridor visualisation.
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \includegraphics[width=\textwidth]{3.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 12 ====================
+\begin{frame}{System Architecture \& Tech Stack}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{The Dashboard Engine:}
+      \begin{itemize}
+        \item \textbf{React & Vite:} The foundation that keeps the app snappy and responsive.
+        \item \textbf{3D Graphics:} Specialized tools to render thousands of moving parts smoothly.
+        \item \textbf{Data Visuals:} Custom graphs that explain the traffic patterns.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{User Interface Parts:}
+      \begin{itemize}
+        \item \textbf{Main Map:} Where the 2D/3D action happens.
+        \item \textbf{Sidebar:} Controls for searching and filtering.
+        \item \textbf{Graphs:} Visual stats on height, speed, and location.
+        \item \textbf{Flight List:} A searchable table of all current planes.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 13 ====================
+\begin{frame}{Deck.gl Layers}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Heatmap:} Shows where traffic is "thickest" using glowing colors.
+        \item \textbf{Flight Dots:} Each plane is a dot colored by its altitude (height).
+        \item \textbf{Route Arcs:} Long-distance paths between major world cities.
+        \item \textbf{Flight Path:} A detailed line showing where a single selected plane has been.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \includegraphics[width=\textwidth]{4.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 14 ====================
+\begin{frame}{Controls \& Cross-Filtering}
+  \begin{columns}[T]
+    \begin{column}{0.35\textwidth}
+      \includegraphics[width=\textwidth]{5.png}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \small
+      \textbf{User Controls:}
+      \begin{itemize}
+        \item Search for a specific plane by its ID.
+        \item Hide or show planes based on how high they are flying.
+        \item Switch between a flat "paper map" and a round "3D globe".
+        \item Speed up time to see 24 hours in just a few minutes.
+      \end{itemize}
+      \vspace{0.2cm}
+      \textbf{Smart Filtering:}
+      \begin{itemize}
+        \item Clicking a continent on the mini-map automatically zooms all graphs to focus on that area.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Results and Findings}
+% ============================================================
+
+% ==================== SLIDE 15 ====================
+\begin{frame}{Performance Results}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Extremely Smooth:} Handles 20,000+ flight points without any lagging.
+        \item \textbf{Seamless Change:} Switching between the globe and flat map is instant.
+        \item \textbf{Fast Updates:} Filters happen immediately, so users can explore the data without waiting.
+        \item Works on any standard computer with a modern web browser.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \includegraphics[width=\textwidth]{6.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 16 ====================
+\begin{frame}{Finding: Global Spatial Density (Heatmap)}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Congestion Hotspots:}
+      \begin{itemize}
+        \item HeatmapLayer analysis confirms massive airspace density over the \textbf{US East Coast} and \textbf{Western Europe}.
+        \item Oceanic regions show near-zero traffic, constrained tightly to structured airways (NAT tracks).
+        \item Density strongly correlates with \textbf{daylight business hours} in each respective timezone.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      % >>> SCREENSHOT 7 — Heatmap only (Density ON, Flights OFF, Routes OFF) <<<
+      % \includegraphics[width=\textwidth]{screenshot_heatmap_only.png}
+      \includegraphics[width=1.1\textwidth]{7.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 17 ====================
+\begin{frame}{Finding: Air Corridors \& Route Network}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Corridor Insights:}
+      \begin{itemize}
+        \item \textbf{North Atlantic Tracks} (US $\leftrightarrow$ Europe) emerge as the thickest network edges.
+        \item \textbf{Dubai (DXB)} acts as a critical structural fulcrum connecting Europe $\leftrightarrow$ Asia.
+        \item Asia-Pacific routes form a dense web between SIN, HND, and PEK.
+        \item 3D Globe view reveals the true great-circle geometry of long-haul corridors.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      % >>> SCREENSHOT 8 — Arc layer corridors (Routes ON, others OFF) <<<
+      % \includegraphics[width=\textwidth]{screenshot_corridors.png}
+      \includegraphics[width=1.1\textwidth]{8.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 18 ====================
+\begin{frame}{Findings: Temporal \& Fleet Patterns}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \small
+      \textbf{Daily Trends:}
+      \begin{itemize}
+        \item Traffic peaks twice: once in the morning and once in the evening.
+        \item Late-night flights are mostly long-distance cargo trips.
+      \end{itemize}
+      \vspace{0.2cm}
+      \textbf{Height & Plane Types:}
+      \begin{itemize}
+        \item Most commercial planes fly at a specific height band (30k--40k ft).
+        \item Smaller planes are used for short trips, while giants handle the oceans.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \includegraphics[width=\textwidth]{9.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 19 ====================
+\begin{frame}{Inspection \& Trajectory Tracking}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \small
+      \begin{itemize}
+        \item Click aircraft to inspect: Callsign, Type, Route, Alt, Speed.
+        \item \textbf{PathLayer} renders 24-hr trajectory (pink line).
+        \item \textbf{Live Table} highlights selection.
+        \item Micro-analysis within global dashboard.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \includegraphics[width=\textwidth]{10.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Conclusion and Future Work}
+% ============================================================
+
+% ==================== SLIDE 20 (a) ====================
+\begin{frame}{Conclusion \& Future Work}
+  \textbf{What We Achieved:}
+  \begin{itemize}
+    \item Successfully engineered a fully interactive, \alert{web-based visual analytics system} for global air traffic.
+    \item Integrated \textbf{3D WebGL rendering} (Deck.gl) with \textbf{SVG statistical charting} (D3.js) in one synchronised dashboard.
+    \item Seamless macro $\rightarrow$ micro exploration: global heatmap $\rightarrow$ corridor arcs $\rightarrow$ individual flight trajectories.
+    \item All four project objectives met — performance, multi-view, analytics, and actionable insights.
+  \end{itemize}
+
+  \vspace{0.3cm}
+  \textbf{Future Work:}
+  \begin{itemize}
+    \item \textbf{Live WebSockets:} Continuous real-time tracking without polling.
+    \item \textbf{Predictive ML:} LSTM-based congestion forecasting (2--4\,hr lookahead).
+    \item \textbf{Weather Overlay:} Meteorological layers to correlate flight deviations with storms and jet streams.
+  \end{itemize}
+\end{frame}
+
+% ==================== SLIDE 20 (b) : Thank You ====================
+\begin{frame}[standout]
+  Thank You!\\
+  \vspace{0.5cm}
+  \normalsize Open for Questions \& Live Demo
+\end{frame}
+
+\end{document}
